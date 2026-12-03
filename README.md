@@ -19,6 +19,14 @@ With no config it runs in **demo mode**: sample data, and Slack posts are previe
 Column headings are mapped via `COL_*` settings. Only rows with Impact and Probability 1–5 (and Type blank or "Risk") are shown.
 Grid is 3×3: raw 1–5 scores are bucketed Low (1–2), Medium (3), High (4–5); Slack posts still show the original scores.
 
+## Google Drive setup
+1. Google Cloud Console: enable the **Google Sheets API**; create an OAuth client (Desktop app).
+2. Put `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_SHEET_ID` and `RAID_SOURCE=gdrive` in `.env`.
+3. `python -m server.connectors.gdrive_auth`, sign in, and copy the printed `GOOGLE_REFRESH_TOKEN` into `.env`.
+4. Set `GOOGLE_SHEET_RANGE` to your tab, e.g. `RAID Log!A1:Z1000`.
+
+Run tests: `python -m unittest discover -s tests`
+
 ## Prototype limits / next steps
 - Tokens are pasted into `.env`; production needs OAuth (Google refresh flow / service account) and token refresh.
 - No auth on the dashboard itself; add SSO before exposing beyond localhost.
