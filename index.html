@@ -1,0 +1,430 @@
+<title>Engagement Risk Matrix</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: sticky toolbar, summary strip that doubles as a level filter, then 5x5 matrix beside a ranked register. */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --surface-2:#eaeef4; --line:#d5dce6; --fg:#16202e; --muted:#5b6778;
+  --accent:#23508f; --accent-fg:#ffffff; --focus:#23508f;
+  --low:#2f7d5a; --moderate:#b0740f; --high:#cc4f1a; --critical:#b3261e;
+  --font-head:'Space Grotesk','Inter',system-ui,sans-serif; --font-body:'Inter',system-ui,sans-serif; --font-mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f151e; --surface:#171f2b; --surface-2:#1f2937; --line:#2c3748; --fg:#e6ebf3; --muted:#93a0b4;
+  --accent:#7fa8e6; --accent-fg:#0b1220; --focus:#7fa8e6;
+  --low:#52c08e; --moderate:#e0a23a; --high:#ef7d4a; --critical:#f06a60; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151e; --surface:#171f2b; --surface-2:#1f2937; --line:#2c3748; --fg:#e6ebf3; --muted:#93a0b4;
+  --accent:#7fa8e6; --accent-fg:#0b1220; --focus:#7fa8e6;
+  --low:#52c08e; --moderate:#e0a23a; --high:#ef7d4a; --critical:#f06a60; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 var(--font-body);padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font:600 22px/1.2 var(--font-head);margin:0;letter-spacing:-.01em}
+h2{font:600 13px/1.2 var(--font-head);margin:0;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.top .sub{color:var(--muted);margin-top:2px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:7px 12px;font-weight:500}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--critical);border-color:var(--critical);background:transparent}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.toggle{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface)}
+.toggle button{border:0;background:transparent;padding:7px 12px;font-weight:500;color:var(--muted)}
+.toggle button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.check{display:inline-flex;gap:6px;align-items:center;color:var(--muted)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.tab{flex:none;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:7px 12px;white-space:nowrap}
+.tab[aria-selected="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.tab .code{font:500 12px var(--font-mono);color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--line);flex:none}
+.dot.low{background:var(--low)}.dot.moderate{background:var(--moderate)}.dot.high{background:var(--high)}.dot.critical{background:var(--critical)}
+.tab .edit{border:0;background:none;color:var(--muted);padding:0 0 0 2px;font-size:12px;text-decoration:underline}
+.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tile{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:10px 14px;text-align:left;display:flex;flex-direction:column;gap:2px;border-left:4px solid var(--c)}
+.tile[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--c);background:color-mix(in srgb,var(--c) 8%,var(--surface))}
+.tile .n{font:600 26px/1 var(--font-head);font-variant-numeric:tabular-nums}
+.tile .l{color:var(--muted);font-size:12px}
+.tile.critical{--c:var(--critical)}.tile.high{--c:var(--high)}.tile.moderate{--c:var(--moderate)}.tile.low{--c:var(--low)}
+.main{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.mx{display:flex;gap:6px}
+.mx .ylab{writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;font:600 11px var(--font-head);letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.grid{flex:1;min-width:0;display:grid;grid-template-columns:38px repeat(5,minmax(0,1fr));gap:3px}
+.ax{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--muted);line-height:1.15;text-align:center;padding:2px}
+.ax b{font:600 13px var(--font-mono);color:var(--fg)}
+.cell{position:relative;min-height:74px;border-radius:5px;padding:4px;display:flex;flex-wrap:wrap;gap:3px;align-content:flex-start;border:1px solid color-mix(in srgb,var(--c) 45%,var(--surface));background:color-mix(in srgb,var(--c) 15%,var(--surface));text-align:left;overflow:hidden}
+.cell.low{--c:var(--low)}.cell.moderate{--c:var(--moderate)}.cell.high{--c:var(--high)}.cell.critical{--c:var(--critical)}
+.cell .s{position:absolute;right:4px;bottom:2px;font:500 10px var(--font-mono);color:color-mix(in srgb,var(--c) 70%,var(--fg));opacity:.8}
+.cell[aria-pressed="true"]{outline:2px solid var(--fg);outline-offset:-2px}
+.chip{border:0;border-radius:4px;background:var(--c);color:#fff;font:600 11px/1 var(--font-mono);padding:4px 5px;position:relative;z-index:1}
+:root[data-theme="dark"] .chip{color:#0b1220}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip{color:#0b1220}}
+.chip.more{background:transparent;color:var(--fg);padding:4px 2px}
+.xlab{grid-column:2/-1;text-align:center;font:600 11px var(--font-head);letter-spacing:.12em;color:var(--muted);text-transform:uppercase;padding-top:2px}
+.filterline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:10px}
+.filterline button{border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:2px 10px;font-size:12px}
+.reg{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;align-items:center;text-align:left;border:0;border-top:1px solid var(--line);background:transparent;padding:10px 4px;width:100%}
+.row:first-child{border-top:0}
+.row:hover{background:var(--surface-2)}
+.score{border-radius:6px;background:var(--c);color:#fff;text-align:center;padding:5px 0;font:600 15px/1 var(--font-mono);display:flex;flex-direction:column;gap:3px;align-items:center}
+.score small{font:600 9px var(--font-body);letter-spacing:.06em;text-transform:uppercase;opacity:.95}
+:root[data-theme="dark"] .score{color:#0b1220}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .score{color:#0b1220}}
+.score.low{--c:var(--low)}.score.moderate{--c:var(--moderate)}.score.high{--c:var(--high)}.score.critical{--c:var(--critical)}
+.chip.low{--c:var(--low)}.chip.moderate{--c:var(--moderate)}.chip.high{--c:var(--high)}.chip.critical{--c:var(--critical)}
+.row .t{font-weight:600;overflow-wrap:anywhere}
+.row .m{color:var(--muted);font-size:12px;display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:2px}
+.row .m .id{font-family:var(--font-mono)}
+.status{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:0 8px}
+.status.Closed{opacity:.6}
+.empty{padding:36px 16px;text-align:center;color:var(--muted);display:flex;flex-direction:column;gap:12px;align-items:center}
+.empty h3{font:600 18px var(--font-head);color:var(--fg);margin:0}
+.empty p{max-width:46ch;margin:0}
+.note{font-size:12px;color:var(--muted)}
+.overdue{color:var(--critical)}
+/* editor */
+.ov{position:fixed;inset:0;background:rgba(8,12,18,.55);display:flex;justify-content:center;align-items:flex-start;padding:24px 12px;overflow-y:auto;z-index:20}
+.dlg{background:var(--surface);border:1px solid var(--line);border-radius:12px;width:100%;max-width:640px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.dlg h3{font:600 18px var(--font-head);margin:0}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f label,.f .lab{font-size:12px;font-weight:600;color:var(--muted)}
+.f input,.f select,.f textarea{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:8px 10px;width:100%;min-width:0}
+.f textarea{resize:vertical;min-height:64px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.seg{display:flex;gap:4px}
+.seg button{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:7px 0;font:600 13px var(--font-mono)}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.seg-names{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.live{display:flex;gap:10px;align-items:center;border:1px solid var(--line);background:var(--surface-2);border-radius:8px;padding:8px 12px}
+.live .score{width:54px}
+.foot{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:4px}
+.foot .r{display:flex;gap:8px;margin-left:auto}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;z-index:30;max-width:90vw}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){
+  .summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ax span{display:none}
+  .grid{grid-template-columns:22px repeat(5,minmax(0,1fr))}
+  .cell{min-height:60px}
+  .two{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Engagement Risk Matrix</h1>
+      <div class="sub" id="sub">Loading your engagements…</div>
+    </div>
+    <div class="actions">
+      <div class="toggle" role="group" aria-label="Rating basis">
+        <button id="m-inh" data-act="mode" data-v="inherent" aria-pressed="true">Inherent</button>
+        <button id="m-res" data-act="mode" data-v="residual" aria-pressed="false">Residual</button>
+      </div>
+      <label class="check"><input type="checkbox" id="showClosed"> Show closed</label>
+      <button class="btn" id="exportBtn" data-act="export">Export CSV</button>
+      <button class="btn primary" id="addRisk" data-act="new-risk">Add risk</button>
+    </div>
+  </div>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Engagements"></div>
+  <div class="summary" id="summary"></div>
+  <div id="body"></div>
+</div>
+<div id="modal"></div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+(function(){
+const LV=['low','moderate','high','critical'];
+const LNAME={low:'Low',moderate:'Moderate',high:'High',critical:'Critical'};
+const LIK=['Rare','Unlikely','Possible','Likely','Almost certain'];
+const IMP=['Negligible','Minor','Moderate','Major','Severe'];
+const CATS=['Technical','Schedule','Commercial','Resourcing','Legal / compliance','Reputational','Security','Other'];
+const STATUSES=['Open','Mitigating','Accepted','Closed'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const level=s=>s>=16?'critical':s>=10?'high':s>=5?'moderate':'low';
+
+let db=null, canWrite=true, engs=[], risks=[];
+let loaded={e:false,r:false}, loadErr='';
+let sel='all', mode='inherent', showClosed=false, lvFilter=null, cell=null;
+try{sel=localStorage.getItem('rm-sel')||'all';mode=localStorage.getItem('rm-mode')||'inherent'}catch(e){}
+
+const L=(r)=>mode==='residual'?(r.rl||r.l):r.l;
+const I=(r)=>mode==='residual'?(r.ri||r.i):r.i;
+const S=(r)=>L(r)*I(r);
+const engOf=id=>engs.find(e=>e.id===id);
+const rid=r=>{const e=engOf(r.eng);return (e?e.code:'?')+'-'+String(r.num||0).padStart(2,'0')};
+
+function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>{t.hidden=true},2600)}
+
+function scoped(){return risks.filter(r=>(sel==='all'||r.eng===sel)&&engOf(r.eng)&&(showClosed||r.status!=='Closed'))}
+function openOnly(list){return list.filter(r=>r.status!=='Closed')}
+
+/* ---------- render ---------- */
+function render(){
+  if(sel!=='all'&&loaded.e&&!engOf(sel)) sel='all';
+  $('#m-inh').setAttribute('aria-pressed',mode==='inherent');
+  $('#m-res').setAttribute('aria-pressed',mode==='residual');
+  $('#addRisk').disabled=!canWrite||!engs.length;
+  $('#exportBtn').disabled=!risks.length;
+  renderTabs(); renderSummary();
+  const b=$('#body');
+  if(!db){b.innerHTML='<div class="panel empty"><h3>Storage is not available</h3><p>This register keeps its data in the artifact database. Open it from claude.ai while signed in to view and edit your engagements.</p></div>';$('#sub').textContent='Offline';return}
+  if(!loaded.e||!loaded.r){b.innerHTML='<div class="panel empty"><p>'+(loadErr?esc(loadErr):'Loading…')+'</p></div>';return}
+  if(!engs.length){
+    $('#sub').textContent='No engagements yet';
+    b.innerHTML='<div class="panel empty"><h3>Start with an engagement</h3><p>Add an engagement, then log risks against it. Each risk is placed on a 5 × 5 likelihood and impact matrix, and every engagement rolls up into one portfolio view.</p><div class="actions"><button class="btn primary" data-act="new-eng">Add engagement</button><button class="btn" data-act="sample">Load example engagement</button></div></div>';
+    return}
+  const open=openOnly(risks).length;
+  $('#sub').textContent=engs.length+' engagement'+(engs.length===1?'':'s')+' · '+open+' open risk'+(open===1?'':'s');
+  const list=scoped();
+  b.innerHTML='<div class="main"><div class="panel">'+matrixHtml(list)+'</div><div class="panel">'+registerHtml(list)+'</div></div>';
+}
+
+function worst(engId){
+  let w=-1;
+  openOnly(risks).filter(r=>r.eng===engId).forEach(r=>{w=Math.max(w,LV.indexOf(level(S(r))))});
+  return w<0?'':LV[w];
+}
+function renderTabs(){
+  const all=openOnly(risks).length;
+  const wAll=(()=>{let w=-1;openOnly(risks).forEach(r=>{w=Math.max(w,LV.indexOf(level(S(r))))});return w<0?'':LV[w]})();
+  let h='<button class="tab" role="tab" data-act="sel" data-v="all" aria-selected="'+(sel==='all')+'"><span class="dot '+wAll+'"></span>All engagements <span class="code">'+all+'</span></button>';
+  engs.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'')).forEach(e=>{
+    const n=openOnly(risks).filter(r=>r.eng===e.id).length;
+    h+='<button class="tab" role="tab" data-act="sel" data-v="'+esc(e.id)+'" aria-selected="'+(sel===e.id)+'"><span class="dot '+worst(e.id)+'"></span>'+esc(e.name)+' <span class="code">'+esc(e.code)+' · '+n+'</span></button>';
+  });
+  h+='<button class="tab" data-act="new-eng"'+(canWrite?'':' disabled')+'>+ Engagement</button>';
+  if(sel!=='all'&&canWrite) h+='<button class="tab" data-act="edit-eng" data-v="'+esc(sel)+'">Edit engagement</button>';
+  $('#tabs').innerHTML=h;
+}
+function renderSummary(){
+  const open=openOnly(risks).filter(r=>sel==='all'||r.eng===sel);
+  const c={low:0,moderate:0,high:0,critical:0};
+  open.forEach(r=>c[level(S(r))]++);
+  $('#summary').innerHTML=['critical','high','moderate','low'].map(k=>'<button class="tile '+k+'" data-act="lv" data-v="'+k+'" aria-pressed="'+(lvFilter===k)+'"><span class="n">'+c[k]+'</span><span class="l">'+LNAME[k]+' ('+({critical:'16–25',high:'10–15',moderate:'5–9',low:'1–4'})[k]+')</span></button>').join('');
+}
+function matrixHtml(list){
+  const basis=mode==='residual'?'Residual':'Inherent';
+  let h='<div class="panel-head"><h2>'+basis+' risk matrix</h2><span class="note">Click a cell to filter the register</span></div><div class="mx"><div class="ylab">Impact</div><div class="grid">';
+  for(let i=5;i>=1;i--){
+    h+='<div class="ax"><b>'+i+'</b><span>'+IMP[i-1]+'</span></div>';
+    for(let l=1;l<=5;l++){
+      const here=openOnly(list).filter(r=>L(r)===l&&I(r)===i).sort((a,b)=>(a.num||0)-(b.num||0));
+      const lvl=level(l*i);
+      const lim=sel==='all'?3:4;
+      const chips=here.slice(0,lim).map(r=>'<button class="chip '+lvl+'" data-act="edit" data-v="'+esc(r.id)+'" title="'+esc(r.title)+'">'+esc(sel==='all'?rid(r):String(r.num).padStart(2,'0'))+'</button>').join('')+(here.length>lim?'<span class="chip more">+'+(here.length-lim)+'</span>':'');
+      const on=cell&&cell.l===l&&cell.i===i;
+      h+='<button class="cell '+lvl+'" data-act="cell" data-l="'+l+'" data-i="'+i+'" aria-pressed="'+!!on+'" aria-label="Likelihood '+l+', impact '+i+', '+here.length+' risks">'+chips+'<span class="s">'+(l*i)+'</span></button>';
+    }
+  }
+  h+='<div></div>';
+  for(let l=1;l<=5;l++) h+='<div class="ax"><b>'+l+'</b><span>'+LIK[l-1]+'</span></div>';
+  h+='<div></div><div class="xlab">Likelihood</div></div></div>';
+  return h;
+}
+function registerHtml(list){
+  let rows=openOnly(list).length!==list.length?list:list;
+  if(lvFilter) rows=rows.filter(r=>level(S(r))===lvFilter);
+  if(cell) rows=rows.filter(r=>L(r)===cell.l&&I(r)===cell.i);
+  rows=rows.slice().sort((a,b)=>(a.status==='Closed')-(b.status==='Closed')||S(b)-S(a)||(a.num||0)-(b.num||0));
+  let h='<div class="panel-head"><h2>Risk register</h2><span class="note">'+rows.length+' shown</span></div>';
+  if(lvFilter||cell){
+    h+='<div class="filterline">Filtered by'+(lvFilter?' <button data-act="clear-lv">'+LNAME[lvFilter]+' ✕</button>':'')+(cell?' <button data-act="clear-cell">L'+cell.l+' × I'+cell.i+' ✕</button>':'')+'</div>';
+  }
+  if(!rows.length){
+    h+='<div class="empty"><p>'+(risks.some(r=>sel==='all'||r.eng===sel)?'No risks match the current filter.':'No risks logged for '+(sel==='all'?'any engagement':'this engagement')+' yet.')+'</p>'+(canWrite&&!lvFilter&&!cell?'<button class="btn primary" data-act="new-risk">Add the first risk</button>':'')+'</div>';
+    return h;
+  }
+  h+='<div class="reg">'+rows.map(r=>{
+    const s=S(r),lvl=level(s);
+    const due=r.due?'<span class="'+(r.status!=='Closed'&&r.due<new Date().toISOString().slice(0,10)?'overdue':'')+'">Due '+esc(r.due)+'</span>':'';
+    return '<button class="row" data-act="edit" data-v="'+esc(r.id)+'"><span class="score '+lvl+'">'+s+'<small>'+LNAME[lvl]+'</small></span><span><div class="t">'+esc(r.title)+'</div><div class="m"><span class="id">'+esc(rid(r))+'</span>'+(sel==='all'?'<span>'+esc((engOf(r.eng)||{}).name)+'</span>':'')+'<span>'+esc(r.cat||'')+'</span>'+(r.owner?'<span>'+esc(r.owner)+'</span>':'')+due+'<span class="status '+esc(r.status)+'">'+esc(r.status)+'</span></div></span></button>';
+  }).join('')+'</div>';
+  return h;
+}
+
+/* ---------- modals ---------- */
+function closeModal(){$('#modal').innerHTML='';document.removeEventListener('keydown',escKey)}
+function escKey(e){if(e.key==='Escape')closeModal()}
+function openModal(html){$('#modal').innerHTML='<div class="ov" data-act="ov">'+html+'</div>';document.addEventListener('keydown',escKey)}
+
+let draft=null;
+function segHtml(name,names,val){
+  return '<div class="seg" data-seg="'+name+'">'+[1,2,3,4,5].map(n=>'<button type="button" data-act="seg" data-n="'+name+'" data-v="'+n+'" aria-pressed="'+(val===n)+'" '+(canWrite?'':'disabled')+'>'+n+'</button>').join('')+'</div><div class="seg-names"><span>'+names[0]+'</span><span>'+names[4]+'</span></div>';
+}
+function liveHtml(){
+  const a=draft.l*draft.i,b=draft.rl*draft.ri;
+  const sc=(s)=>'<span class="score '+level(s)+'">'+s+'<small>'+LNAME[level(s)]+'</small></span>';
+  return '<span class="lab" style="font-size:12px;font-weight:600;color:var(--muted)">Inherent</span>'+sc(a)+'<span class="lab" style="font-size:12px;font-weight:600;color:var(--muted);margin-left:12px">Residual</span>'+sc(b);
+}
+function openRisk(id){
+  const ex=risks.find(r=>r.id===id);
+  const engId=ex?ex.eng:(sel!=='all'?sel:(engs[0]||{}).id);
+  draft=ex?{...ex,rl:ex.rl||ex.l,ri:ex.ri||ex.i}:{eng:engId,title:'',desc:'',cat:'Technical',owner:'',status:'Open',l:3,i:3,rl:3,ri:3,mit:'',due:''};
+  draft._id=ex?ex.id:null; draft._del=false;
+  const dis=canWrite?'':' disabled';
+  openModal('<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dt"><h3 id="dt">'+(ex?'Risk '+esc(rid(ex)):'New risk')+'</h3>'
+  +'<div class="f"><label for="f-title">Risk title</label><input id="f-title" value="'+esc(draft.title)+'" placeholder="What could go wrong?"'+dis+'></div>'
+  +'<div class="two"><div class="f"><label for="f-eng">Engagement</label><select id="f-eng"'+dis+'>'+engs.map(e=>'<option value="'+esc(e.id)+'"'+(e.id===draft.eng?' selected':'')+'>'+esc(e.name)+'</option>').join('')+'</select></div>'
+  +'<div class="f"><label for="f-cat">Category</label><select id="f-cat"'+dis+'>'+CATS.map(c=>'<option'+(c===draft.cat?' selected':'')+'>'+esc(c)+'</option>').join('')+'</select></div></div>'
+  +'<div class="f"><label for="f-desc">Description and cause</label><textarea id="f-desc"'+dis+'>'+esc(draft.desc)+'</textarea></div>'
+  +'<div class="two"><div class="f"><div class="lab">Likelihood</div>'+segHtml('l',LIK,draft.l)+'</div><div class="f"><div class="lab">Impact</div>'+segHtml('i',IMP,draft.i)+'</div></div>'
+  +'<div class="f"><label for="f-mit">Mitigation plan</label><textarea id="f-mit"'+dis+'>'+esc(draft.mit)+'</textarea></div>'
+  +'<div class="two"><div class="f"><div class="lab">Residual likelihood (after mitigation)</div>'+segHtml('rl',LIK,draft.rl)+'</div><div class="f"><div class="lab">Residual impact (after mitigation)</div>'+segHtml('ri',IMP,draft.ri)+'</div></div>'
+  +'<div class="live" id="live">'+liveHtml()+'</div>'
+  +'<div class="two"><div class="f"><label for="f-owner">Risk owner</label><input id="f-owner" value="'+esc(draft.owner)+'"'+dis+'></div><div class="f"><label for="f-due">Review or due date</label><input id="f-due" type="date" value="'+esc(draft.due)+'"'+dis+'></div></div>'
+  +'<div class="f"><label for="f-status">Status</label><select id="f-status"'+dis+'>'+STATUSES.map(s=>'<option'+(s===draft.status?' selected':'')+'>'+s+'</option>').join('')+'</select></div>'
+  +'<div class="foot">'+(ex&&canWrite?'<button class="btn danger" id="delBtn" data-act="del-risk">Delete</button>':'<span></span>')+'<div class="r"><button class="btn" data-act="close">'+(canWrite?'Cancel':'Close')+'</button>'+(canWrite?'<button class="btn primary" data-act="save-risk">Save risk</button>':'')+'</div></div></div>');
+  const t=$('#f-title'); if(t&&canWrite) t.focus();
+}
+async function saveRisk(){
+  const title=$('#f-title').value.trim();
+  if(!title){toast('Enter a title for the risk');$('#f-title').focus();return}
+  const eng=$('#f-eng').value;
+  let num=draft.num;
+  if(!draft._id||draft.eng!==eng){num=Math.max(0,...risks.filter(r=>r.eng===eng).map(r=>r.num||0))+1}
+  const now=Date.now();
+  const data={eng,title,desc:$('#f-desc').value.trim(),cat:$('#f-cat').value,owner:$('#f-owner').value.trim(),status:$('#f-status').value,l:draft.l,i:draft.i,rl:draft.rl,ri:draft.ri,mit:$('#f-mit').value.trim(),due:$('#f-due').value,num,created:draft.created||now,updated:now};
+  try{
+    const ref=draft._id?db.doc('risks/'+draft._id):db.collection('risks').doc();
+    await ref.set(data); closeModal(); toast('Risk saved');
+  }catch(e){toast('Could not save: '+(e&&e.message||'unknown error'))}
+}
+async function delRisk(){
+  const b=$('#delBtn');
+  if(!draft._del){draft._del=true;b.textContent='Confirm delete';return}
+  try{await db.doc('risks/'+draft._id).delete();closeModal();toast('Risk deleted')}catch(e){toast('Could not delete: '+(e&&e.message||'unknown error'))}
+}
+
+let edraft=null;
+function openEng(id){
+  const ex=engs.find(e=>e.id===id);
+  edraft={_id:ex?ex.id:null,_del:false};
+  openModal('<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dt"><h3 id="dt">'+(ex?'Edit engagement':'New engagement')+'</h3>'
+  +'<div class="f"><label for="e-name">Engagement name</label><input id="e-name" value="'+esc(ex?ex.name:'')+'" placeholder="e.g. Q1 external pentest"></div>'
+  +'<div class="two"><div class="f"><label for="e-client">Client</label><input id="e-client" value="'+esc(ex?ex.client:'')+'"></div><div class="f"><label for="e-code">Short code (2–5 letters)</label><input id="e-code" maxlength="5" value="'+esc(ex?ex.code:'')+'"></div></div>'
+  +'<div class="f"><label for="e-lead">Engagement lead</label><input id="e-lead" value="'+esc(ex?ex.lead:'')+'"></div>'
+  +'<div class="foot">'+(ex?'<button class="btn danger" id="delEng" data-act="del-eng">Delete engagement</button>':'<span></span>')+'<div class="r"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="save-eng">Save engagement</button></div></div></div>');
+  $('#e-name').focus();
+}
+async function saveEng(){
+  const name=$('#e-name').value.trim();
+  if(!name){toast('Enter an engagement name');return}
+  let code=$('#e-code').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!code) code=name.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4)||'ENG';
+  const data={name,client:$('#e-client').value.trim(),code,lead:$('#e-lead').value.trim(),created:Date.now()};
+  try{
+    const ref=edraft._id?db.doc('engagements/'+edraft._id):db.collection('engagements').doc();
+    if(edraft._id){const old=engs.find(e=>e.id===edraft._id);data.created=old.created||data.created}
+    await ref.set(data);
+    if(!edraft._id){sel=ref.id;persist()}
+    closeModal();toast('Engagement saved');
+  }catch(e){toast('Could not save: '+(e&&e.message||'unknown error'))}
+}
+async function delEng(){
+  const b=$('#delEng'),n=risks.filter(r=>r.eng===edraft._id).length;
+  if(!edraft._del){edraft._del=true;b.textContent='Confirm: delete it and its '+n+' risk'+(n===1?'':'s');return}
+  try{
+    for(const r of risks.filter(r=>r.eng===edraft._id)) await db.doc('risks/'+r.id).delete();
+    await db.doc('engagements/'+edraft._id).delete();
+    sel='all';persist();closeModal();toast('Engagement deleted');
+  }catch(e){toast('Could not delete: '+(e&&e.message||'unknown error'))}
+}
+async function loadSample(){
+  const day=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
+  try{
+    const er=db.collection('engagements').doc();
+    await er.set({name:'Example: Cloud migration',client:'Example client',code:'EX',lead:'',created:Date.now(),example:true});
+    const rs=[
+      ['Data loss during database cutover','Technical',4,5,2,5,'Open','Dry-run cutover twice and keep a verified rollback snapshot.'],
+      ['Key engineer unavailable in go-live week','Resourcing',3,4,2,3,'Mitigating','Name a deputy and document the runbook.'],
+      ['Licence costs exceed approved budget','Commercial',4,3,2,3,'Open','Renegotiate tiering before signing.'],
+      ['Client sign-off delayed past milestone','Schedule',3,3,2,2,'Open','Agree review windows in the plan.'],
+      ['Security review finds blocking issue','Security',2,5,1,5,'Open','Run pre-review scan two weeks early.'],
+      ['Vendor support SLA does not cover cutover','Legal / compliance',2,3,2,2,'Accepted',''],
+      ['Test environment drift','Technical',3,2,1,2,'Closed','Rebuilt from code weekly.']
+    ];
+    let n=0;
+    for(const [title,cat,l,i,rl,ri,status,mit] of rs){
+      n++;
+      await db.collection('risks').doc().set({eng:er.id,title,desc:'',cat,owner:'',status,l,i,rl,ri,mit,due:n===2?day(10):'',num:n,created:Date.now()+n,updated:Date.now()});
+    }
+    sel=er.id;persist();toast('Example engagement added. Delete it from Edit engagement when done.');
+  }catch(e){toast('Could not load example: '+(e&&e.message||'unknown error'))}
+}
+
+/* ---------- export ---------- */
+async function exportCsv(){
+  const dl=await window.claude.use('downloads');
+  if(!dl){toast('Downloads are not available in this view');return}
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const cols=['Engagement','ID','Title','Category','Owner','Status','Likelihood','Impact','Inherent score','Inherent level','Residual likelihood','Residual impact','Residual score','Residual level','Mitigation','Due','Description'];
+  const rows=risks.filter(r=>(sel==='all'||r.eng===sel)&&engOf(r.eng)).sort((a,b)=>rid(a).localeCompare(rid(b)));
+  const out=[cols.map(q).join(',')].concat(rows.map(r=>{
+    const a=r.l*r.i,b=(r.rl||r.l)*(r.ri||r.i);
+    return [engOf(r.eng).name,rid(r),r.title,r.cat,r.owner,r.status,r.l,r.i,a,LNAME[level(a)],r.rl||r.l,r.ri||r.i,b,LNAME[level(b)],r.mit,r.due,r.desc].map(q).join(',');
+  }));
+  const eng=sel==='all'?'all-engagements':(engOf(sel)||{}).code;
+  try{await dl.save({filename:'risk-register-'+String(eng).toLowerCase()+'.csv',data:'﻿'+out.join('\r\n')});toast('Export saved')}
+  catch(e){if(!e||e.code!=='declined')toast('Could not export ('+(e&&e.code||'error')+')')}
+}
+
+/* ---------- events ---------- */
+function persist(){try{localStorage.setItem('rm-sel',sel);localStorage.setItem('rm-mode',mode)}catch(e){}}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]'); if(!t) return;
+  const a=t.dataset.act;
+  if(a==='ov'){if(e.target===t)closeModal();return}
+  if(a==='sel'){sel=t.dataset.v;cell=null;persist();render()}
+  else if(a==='mode'){mode=t.dataset.v;cell=null;persist();render()}
+  else if(a==='lv'){lvFilter=lvFilter===t.dataset.v?null:t.dataset.v;render()}
+  else if(a==='cell'){const l=+t.dataset.l,i=+t.dataset.i;cell=cell&&cell.l===l&&cell.i===i?null:{l,i};render()}
+  else if(a==='clear-lv'){lvFilter=null;render()}
+  else if(a==='clear-cell'){cell=null;render()}
+  else if(a==='edit'){e.stopPropagation();openRisk(t.dataset.v)}
+  else if(a==='new-risk'){if(canWrite&&engs.length)openRisk(null)}
+  else if(a==='new-eng'){if(canWrite)openEng(null)}
+  else if(a==='edit-eng'){openEng(t.dataset.v)}
+  else if(a==='sample'){loadSample()}
+  else if(a==='export'){exportCsv()}
+  else if(a==='close'){closeModal()}
+  else if(a==='save-risk'){saveRisk()}
+  else if(a==='del-risk'){delRisk()}
+  else if(a==='save-eng'){saveEng()}
+  else if(a==='del-eng'){delEng()}
+  else if(a==='seg'){
+    const n=t.dataset.n,v=+t.dataset.v; draft[n]=v;
+    t.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));
+    $('#live').innerHTML=liveHtml();
+  }
+});
+$('#showClosed').addEventListener('change',e=>{showClosed=e.target.checked;render()});
+
+/* ---------- data ---------- */
+(async function init(){
+  render();
+  try{
+    const user=await window.claude?.use?.('user');
+    if(user){const w=await user.can('data.write'); if(w===false) canWrite=false}
+    db=await window.claude?.use?.('db');
+  }catch(e){db=null}
+  if(!db){render();return}
+  const timer=setTimeout(()=>{if(!loaded.e||!loaded.r){loadErr='Still trying to reach the database…';render()}},10000);
+  const done=()=>{if(loaded.e&&loaded.r)clearTimeout(timer)};
+  const onErr=e=>{loadErr='Could not load data ('+(e&&e.code||'error')+').';render()};
+  db.collection('engagements').onSnapshot(s=>{engs=s.docs.map(d=>({id:d.id,...d.data()}));loaded.e=true;done();render()},onErr);
+  db.collection('risks').onSnapshot(s=>{risks=s.docs.map(d=>({id:d.id,...d.data()}));loaded.r=true;done();render()},onErr);
+})();
+})();
+</script>

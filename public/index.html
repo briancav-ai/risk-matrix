@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Risk Matrix Dashboard</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><h1>Risk Matrix</h1><span id="source" class="pill"></span><span id="count" class="muted"></span>
+<button id="refresh">Refresh from RAID log</button></header>
+<div id="error" class="error" hidden></div>
+<main>
+  <section class="matrix-wrap">
+    <div class="ylabel">Impact →</div>
+    <div id="matrix" class="matrix" role="grid" aria-label="Risk matrix"></div>
+    <div class="xlabel">Probability →</div>
+    <div class="legend"><span class="sw low"></span>Low <span class="sw moderate"></span>Moderate <span class="sw high"></span>High <span class="sw critical"></span>Critical</div>
+  </section>
+  <aside id="detail" class="detail"><p class="muted">Select a cell to see its risks.</p></aside>
+</main>
+<script src="app.js"></script></body></html>

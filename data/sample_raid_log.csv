@@ -1,0 +1,21 @@
+ID,Type,Description,Impact,Probability,Owner,Due Date,Mitigating Action,Milestone Impacted,Release Impacted,Status
+R-001,Risk,Third-party payments API may not be certified before go-live,5,4,Priya Nair,2026-12-18,Escalate to vendor exec sponsor; prepare fallback gateway,UAT Complete,Release 3.0,Open
+R-002,Risk,Key data migration engineer leaving the programme in January,4,4,Tom Whitfield,2026-12-20,Knowledge transfer sessions; recruit contractor backfill,Data Migration Dry Run,Release 3.0,Open
+R-003,Risk,Performance testing environment not provisioned in time,4,5,Aisha Khan,2026-12-10,Raise priority ticket with infrastructure; use prod-like staging,Performance Test Sign-off,Release 3.0,Open
+R-004,Risk,Regulatory guidance on data residency may change,5,2,Marcus Lee,2027-01-15,Monitor regulator bulletins; design for regional configurability,Design Freeze,Release 4.0,Open
+R-005,Risk,Stakeholder availability for UAT over the holiday period,3,5,Sofia Rossi,2026-12-12,Agree UAT schedule early; nominate deputies,UAT Start,Release 3.0,Open
+R-006,Risk,Licence costs for analytics platform exceed budget,3,3,Daniel Okafor,2027-01-31,Negotiate multi-year discount; descoped optional modules,Budget Review,Release 4.0,Open
+R-007,Risk,Mobile app store review rejection delays launch,4,2,Priya Nair,2027-02-05,Submit early for pre-review; keep web fallback,Mobile Launch,Release 4.0,Open
+R-008,Risk,Legacy CRM interface lacks documentation,2,5,Tom Whitfield,2026-12-14,Reverse-engineer with SMEs; document as discovered,Integration Build,Release 3.0,Open
+R-009,Risk,Security penetration test finds critical vulnerabilities,5,3,Aisha Khan,2027-01-08,Early threat modelling; schedule retest window,Security Sign-off,Release 3.0,Open
+R-010,Risk,Training materials not ready for super-users,2,3,Sofia Rossi,2027-01-20,Start content drafting from prototype builds,Training Delivery,Release 3.0,Open
+R-011,Risk,Minor UI inconsistencies between web and mobile,1,4,Marcus Lee,2027-02-10,Shared design system; visual regression checks,Mobile Launch,Release 4.0,Open
+R-012,Risk,Cloud hosting price increase,2,2,Daniel Okafor,2027-03-01,Reserved instance commitment,Budget Review,Release 4.0,Open
+R-013,Risk,Test data contains unmasked personal data,4,3,Aisha Khan,2026-12-16,Apply masking pipeline before loading,Data Migration Dry Run,Release 3.0,Open
+R-014,Risk,Single point of failure in release management,3,2,Tom Whitfield,2027-01-12,Cross-train second release manager,Go-Live,Release 3.0,Open
+R-015,Risk,Scope creep from late business requests,3,4,Sofia Rossi,2026-12-22,Change control board gating; freeze date communicated,Design Freeze,Release 3.0,Open
+R-016,Risk,Vendor support SLA gaps during cutover weekend,5,3,Priya Nair,2027-01-25,Negotiate named on-call engineer,Go-Live,Release 3.0,Open
+R-017,Risk,Office relocation disrupts team,1,2,Daniel Okafor,2027-03-15,Remote working plan,Programme Close,Release 4.0,Open
+R-018,Risk,Browser compatibility on older devices,2,4,Marcus Lee,2027-01-18,Define supported browser matrix,Release Candidate,Release 3.0,Open
+R-019,Assumption,Business units will provide SMEs for workshops,3,3,Sofia Rossi,2026-12-30,,Requirements Workshops,Release 3.0,Open
+R-020,Issue,Build pipeline intermittently failing,3,5,Tom Whitfield,2026-12-09,Pipeline stabilisation spike,Integration Build,Release 3.0,Open
