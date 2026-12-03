@@ -1,7 +1,7 @@
 # Risk Matrix Dashboard
 
-Reads Risk impact/probability scores from a RAID log (SharePoint/OneDrive Excel, Google Sheet, or bundled sample CSV) and shows a 5×5 risk matrix:
-impact on the left (5 at top), probability along the bottom (5 at right) — top-right is highest impact/highest probability.
+Reads Risk impact/probability scores from a RAID log (SharePoint/OneDrive Excel, Google Sheet, or bundled sample CSV) and shows a 3×3 risk matrix:
+impact on the left (High at top), probability along the bottom (High at right) — top-right is highest impact/highest probability.
 Cells show risk counts; click one to see ID, description, due date, owner, mitigating action, milestone and release. **Flag to leadership** posts a templated message to Slack `Leadership_Channel`.
 
 ## Run (Python 3.9+, no dependencies)
@@ -17,7 +17,7 @@ With no config it runs in **demo mode**: sample data, and Slack posts are previe
 | Slack | `slack.py` | `SLACK_BOT_TOKEN`, `SLACK_CHANNEL` |
 
 Column headings are mapped via `COL_*` settings. Only rows with Impact and Probability 1–5 (and Type blank or "Risk") are shown.
-Score bands (impact × probability): Low <5, Moderate 5–8, High 9–14, Critical ≥15.
+Grid is 3×3: raw 1–5 scores are bucketed Low (1–2), Medium (3), High (4–5); Slack posts still show the original scores.
 
 ## Prototype limits / next steps
 - Tokens are pasted into `.env`; production needs OAuth (Google refresh flow / service account) and token refresh.

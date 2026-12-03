@@ -1,6 +1,9 @@
 const $ = (s) => document.querySelector(s);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
-const level = (s) => s >= 15 ? "critical" : s >= 9 ? "high" : s >= 5 ? "moderate" : "low";
+// 3x3 grid: raw 1-5 scores are bucketed (1-2 Low, 3 Medium, 4-5 High).
+const bucket = (n) => n <= 2 ? 1 : n === 3 ? 2 : 3;
+const BAND = { 1: "Low (1-2)", 2: "Medium (3)", 3: "High (4-5)" };
+const level = (s) => s >= 9 ? "critical" : s >= 6 ? "high" : s >= 3 ? "moderate" : "low";
 let risks = [], selected = null;
 
 async function load() {
@@ -15,10 +18,10 @@ async function load() {
 
 function renderMatrix() {
   const m = $("#matrix"); m.replaceChildren();
-  for (let imp = 5; imp >= 1; imp--) {          // highest impact on top
-    m.append(el("div", { className: "axis", textContent: imp }));
-    for (let p = 1; p <= 5; p++) {              // highest probability on right
-      const n = risks.filter(r => r.impact === imp && r.probability === p).length;
+  for (let imp = 3; imp >= 1; imp--) {          // highest impact on top
+    m.append(el("div", { className: "axis", textContent: BAND[imp] }));
+    for (let p = 1; p <= 3; p++) {              // highest probability on right
+      const n = risks.filter(r => bucket(r.impact) === imp && bucket(r.probability) === p).length;
       const c = el("button", { className: `cell ${level(imp * p)} ${n ? "" : "empty"}`, textContent: n || "·", disabled: !n });
       c.setAttribute("aria-label", `Impact ${imp}, probability ${p}: ${n} risks`);
       if (selected && selected.i === imp && selected.p === p) c.classList.add("selected");
@@ -26,17 +29,17 @@ function renderMatrix() {
       m.append(c);
     }
   }
-  m.append(el("div")); for (let p = 1; p <= 5; p++) m.append(el("div", { className: "axis", textContent: p }));
+  m.append(el("div")); for (let p = 1; p <= 3; p++) m.append(el("div", { className: "axis", textContent: BAND[p] }));
 }
 
 function renderDetail() {
   const d = $("#detail"); d.replaceChildren();
   if (!selected) return d.append(el("p", { className: "muted", textContent: "Select a cell to see its risks." }));
-  const list = risks.filter(r => r.impact === selected.i && r.probability === selected.p);
-  d.append(el("h2", { textContent: `Impact ${selected.i} × Probability ${selected.p}` }),
-    el("div", { className: "muted", textContent: `${list.length} risk(s) · score ${selected.i * selected.p} (${level(selected.i * selected.p)})` }));
+  const list = risks.filter(r => bucket(r.impact) === selected.i && bucket(r.probability) === selected.p);
+  d.append(el("h2", { textContent: `Impact ${BAND[selected.i]} × Probability ${BAND[selected.p]}` }),
+    el("div", { className: "muted", textContent: `${list.length} risk(s) · ${level(selected.i * selected.p)} zone` }));
   for (const r of list) {
-    const rows = [["Description", r.description], ["Owner", r.owner], ["Due date", r.due], ["Mitigating action", r.mitigation],
+    const rows = [["Impact / Probability", `${r.impact} / ${r.probability}`], ["Description", r.description], ["Owner", r.owner], ["Due date", r.due], ["Mitigating action", r.mitigation],
       ["Milestone impacted", r.milestone], ["Release impacted", r.release]];
     const dl = el("dl"); rows.forEach(([k, v]) => dl.append(el("dt", { textContent: k }), el("dd", { textContent: v || "—" })));
     const status = el("span"), preview = el("div", { className: "preview", hidden: true });
